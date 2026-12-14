@@ -1,0 +1,71 @@
+\begin{abstract}
+设 $N$ 是九个互异且不小于五的素数之积。指定其中四个特殊素数的取舍后，我们排除等式 $3\varphi(N)=2(N+1)$。去掉固定因子后还剩 7 个未知素数。利用单调下界及二元同余式，可将问题归结为 27452 个只剩两个素数的情形。
+\end{abstract}
+\section{指定的素因子集}
+\begin{theorem}
+设 $S$ 由九个互异且不小于五的素数组成。记 $N=\prod_{p\in S}p$。若
+\[
+ S\cap\{5,7,37,1297\}=F=\{5,1297\},
+\]
+则 $3\varphi(N)\ne2(N+1)$。
+\end{theorem}
+\begin{proof}
+反设等式成立。由欧拉函数的乘积公式，移去 $F$ 中的素数后有
+\begin{equation}
+ a\prod_{u\in T}(u-1)=b\prod_{u\in T}u+1,
+ \qquad (a,b,k)=(7776,6485,7),\label{nz-start}
+\end{equation}
+其中 $T=S\setminus F$，$k=|T|$，$a=\tfrac32\prod_{p\in F}(p-1)$，$b=\prod_{p\in F}p$。所有剩余素数都大于 $\ell=7$，且均不在上述四个特殊素数之中。
+
+\subsection{下一个素数的范围}
+考虑形如 \eqref{nz-start} 且 $k>2$ 的剩余方程。必有 $a>b$ 以及 $\gcd(a,b)=1$。记 $d=a-b$，取 $p=\min T$。移去 $p$ 后的新系数是 $c=a(p-1)$ 和 $e=bp$。必有 $c>e$，即 $dp>a$。同时
+\[
+ 1-\frac{k}{p}\le \prod_{u\in T}(1-1/u)
+   =\frac ba+\frac1{a\prod_{u\in T}u}
+   \le\frac ba+\frac1{ap}.
+\]
+第一个不等式可由逐项相乘归纳得到。因此
+\[
+ \max\{\ell,\lfloor a/d\rfloor\}+1\le p\le
+       \left\lfloor\frac{ka+1}{d}\right\rfloor,
+ \qquad a(p-1)^k\le bp^k+1 .
+\]
+最后一个不等式利用了每个因子至少为 $1-1/p$ 且 $\prod u\ge p^k$。两侧除以 $p^k$ 后，左侧递增而右侧递减，因此一旦不成立，即可停止本层枚举。只保留满足 $\gcd(c,e)=1$ 的素数，然后以 $(c,e,p,k-1)$ 代替 $(a,b,\ell,k)$ 继续。
+
+\subsection{最后两个素数}
+将最后两个素数记为 $\ell<y<z$，仍记 $d=a-b$。展开方程有
+\[
+ d\,yz=a(y+z-1)+1,\qquad (dy-a)z=a(y-1)+1.
+\]
+因此 $y\ge L=\max(\ell+1,v)$，其中 $v=\lfloor a/d\rfloor+1$。取
+\[
+ X=\max\{L,v+\lfloor\sqrt{4v^2/d}\rfloor\}.
+\]
+当 $L\le y<X$ 时，仅检查 $y\equiv\pm1\pmod6$ 的候选数。由第二式算出的 $z$ 必须为大于 $y$ 的整数，且两者均为素数。当 $y\ge X$ 时，记 $M=yz$。利用 $(y-X)(z-X)\ge0$ 及 $y,z$ 均为奇数得到
+\[
+ M\le\left\lfloor\frac{X(a(X-1)+1)}{dX-a}\right\rfloor,
+ \qquad bM\equiv-1\pmod{4a}.
+\]
+事实上，将 $M\ge X(y+z)-X^2$ 乘以 $a$ 并代入两数之和，即得上界。同余式则来自 $4\mid(y-1)(z-1)$。由于 $b$ 为奇数且与 $a$ 互素，恰有一个剩余类。对每个正候选乘积 $M$，计算
+\[
+ s=(dM+a-1)/a,\qquad \Delta=s^2-4M .
+\]
+只有当 $\Delta$ 为正完全平方数时，才可能得到两个互异素数。两根 $(s\pm\sqrt{\Delta})/2$ 必须为整数且满足原来的界。
+
+\subsection{本情形的穷尽}
+第一层的区间为 $[8,42]$，筛选后保留的首素数组成集合 $\{13,17,19,23,29\}$。下表来自整数复算程序 \texttt{audit.py}。每一列记录进入该深度的递增素数前缀数目，第一列包括最初的空前缀。
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+剩余素数个数 $k$ & 7 & 6 & 5 & 4 & 3 & 2\\
+前缀数 & 1 & 5 & 18 & 61 & 466 & 27452\\
+\bottomrule
+\end{tabular}
+\end{center}
+取系数差 $d$ 最小的末端情形，得到\[(a,b,\ell)=(6858996350976,6858995533585,727),\quad d=817391.\]此时 $X=8409891$，乘积的最小正剩余为 8892550886927，上界为 31972287241639194。因而这一个情形恰好留下 1166 个候选乘积。
+
+
+短区间共检验 117907 个 $y$，长区间共检验 22915 个乘积。没有素数对通过全部检验。即使允许末两项使用特殊因子也得不到解。每次递推都减少一个未知素数并保留全部可能解，故原等式不能成立。
+\end{proof}
+\section{复算方法}
+\texttt{Proof.lean} 中的 \texttt{main\_result} 对题设指定的素因子集验证乘积不等式。有限检验由 Lean 内核完成。另一个纯整数程序会输出 \texttt{counts.txt} 所列的中间计数。其剪枝顺序独立于形式证明，无需外部素性检验库。

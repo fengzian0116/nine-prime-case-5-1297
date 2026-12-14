@@ -1,0 +1,71 @@
+\begin{abstract}
+We rule out $3\varphi(N)=2(N+1)$ for a squarefree product of nine primes at least five with prescribed support on four distinguished primes. The fixed factors leave 7 unknown primes. A monotone lower bound and a two-variable congruence reduce the question to 27452 terminal states.
+\end{abstract}
+\section{The specified support}
+\begin{theorem}
+Let $S$ be a set of nine distinct primes, all at least five. Write $N=\prod_{p\in S}p$ and suppose
+\[
+ S\cap\{5,7,37,1297\}=F=\{5,1297\}.
+\]
+Then $3\varphi(N)\ne 2(N+1)$.
+\end{theorem}
+\begin{proof}
+Assume equality. By the product formula for Euler's totient, removing $F$ gives
+\begin{equation}
+ a\prod_{u\in T}(u-1)=b\prod_{u\in T}u+1,
+ \qquad (a,b,k)=(7776,6485,7),\label{ne-start}
+\end{equation}
+where $T=S\setminus F$, $k=|T|$, $a=\tfrac32\prod_{p\in F}(p-1)$ and $b=\prod_{p\in F}p$. Every remaining prime exceeds $\ell=7$ and avoids all four distinguished primes.
+
+\subsection{Bounds for the next prime}
+Consider a residual equation of the form \eqref{ne-start} with $k>2$. It forces $a>b$ and $\gcd(a,b)=1$. Put $d=a-b$, and let $p=\min T$. Removing $p$ gives new coefficients $c=a(p-1)$ and $e=bp$. Necessarily $c>e$, so $dp>a$. Also
+\[
+ 1-\frac{k}{p}\le \prod_{u\in T}(1-1/u)
+   =\frac ba+\frac1{a\prod_{u\in T}u}
+   \le\frac ba+\frac1{ap}.
+\]
+The first inequality follows by multiplying the factors successively. Hence
+\[
+ \max\{\ell,\lfloor a/d\rfloor\}+1\le p\le
+       \left\lfloor\frac{ka+1}{d}\right\rfloor,
+ \qquad a(p-1)^k\le bp^k+1 .
+\]
+The last inequality follows because each factor is at least $1-1/p$ and $\prod u\ge p^k$. After division by $p^k$ the left side increases and the right side decreases. Failure thus ends the scan. Retain only primes with $\gcd(c,e)=1$ and continue with $(c,e,p,k-1)$ in place of $(a,b,\ell,k)$.
+
+\subsection{The last two primes}
+Write the two primes as $\ell<y<z$, and put $d=a-b$. Expanding the equation gives
+\[
+ d\,yz=a(y+z-1)+1,\qquad (dy-a)z=a(y-1)+1.
+\]
+Thus $y\ge L=\max(\ell+1,v)$ with $v=\lfloor a/d\rfloor+1$. Choose
+\[
+ X=\max\{L,v+\lfloor\sqrt{4v^2/d}\rfloor\}.
+\]
+For $L\le y<X$, test $y\equiv\pm1\pmod6$ and require the second identity to give an integral prime $z>y$ with $y$ prime. If $y\ge X$, write $M=yz$. Since $(y-X)(z-X)\ge0$ and $y,z$ are odd, we have
+\[
+ M\le\left\lfloor\frac{X(a(X-1)+1)}{dX-a}\right\rfloor,
+ \qquad bM\equiv-1\pmod{4a}.
+\]
+Indeed, multiply $M\ge X(y+z)-X^2$ by $a$ and substitute the sum. The congruence follows from $4\mid(y-1)(z-1)$. Since $b$ is odd and coprime to $a$, there is one residue class. For each positive candidate $M$, set
+\[
+ s=(dM+a-1)/a,\qquad \Delta=s^2-4M .
+\]
+Only a positive square $\Delta$ can yield distinct primes. The roots $(s\pm\sqrt{\Delta})/2$ must be integral and meet the original bounds.
+
+\subsection{Exhaustion of this case}
+The first interval is $[8,42]$. The first primes surviving the filters form $\{13,17,19,23,29\}$. The counts below refer to the integer replay in \texttt{audit.py}. Each column counts ordered prefixes entering the indicated depth, including the initial empty prefix.
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Remaining primes $k$ & 7 & 6 & 5 & 4 & 3 & 2\\
+Prefixes & 1 & 5 & 18 & 61 & 466 & 27452\\
+\bottomrule
+\end{tabular}
+\end{center}
+Consider the terminal state with the smallest gap $d$.\[(a,b,\ell)=(6858996350976,6858995533585,727),\quad d=817391.\]Here $X=8409891$, the least positive product residue is 8892550886927 and the upper bound is 31972287241639194. This leaves exactly 1166 products in this state.
+
+
+The scan tests 117907 values of $y$ below the cutoff and 22915 products at or above it. No prime pair survives. Even allowing the last two primes to use distinguished factors does not produce a pair. Since each reduction removes one prime and retains every possible solution, the original equation is impossible.
+\end{proof}
+\section{Reproducibility}
+The entry \texttt{main\_result} in \texttt{Proof.lean} checks the product inequality for the exact support stated above. The finite checks use Lean's kernel. The separate integer replay prints the intermediate totals in \texttt{counts.txt}. It uses its own pruning order and does not require an external primality library.
